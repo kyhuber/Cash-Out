@@ -6,7 +6,8 @@ import {
 } from "./paycheck-taxes";
 
 /**
- * The four stubs this was built from. Gross, the W-4 settings inferred from
+ * The four stubs this was built from, and one from Dec 31 2026 that it was
+ * checked against afterwards. Gross, the W-4 settings inferred from
  * them, and every deduction line as printed.
  */
 const stubs = [
@@ -60,6 +61,21 @@ const stubs = [
     waPaidLeave: 1.94,
     waCares: 1.39,
     net: 218.77,
+    unionDues: 0,
+  },
+  {
+    // The stub also carries $34.62 of untaxed "miscellaneous earning", which
+    // the app has no way to know about. Left out of gross and net here.
+    name: "Climate Pledge Arena, paid 2026-12-31",
+    gross: 154.22,
+    periodsPerYear: 52,
+    twoJobs: false,
+    federal: 0,
+    socialSecurity: 9.56,
+    medicare: 2.24,
+    waPaidLeave: 1.24,
+    waCares: 0.89,
+    net: 140.29,
     unionDues: 0,
   },
 ];

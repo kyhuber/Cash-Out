@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { toCsv } from "@/lib/csv";
-import { nextFridayAfter, payPeriodFor, type PayPeriodType } from "@/lib/pay-period";
+import { payDateFor, payPeriodFor, type PayPeriodType } from "@/lib/pay-period";
 import { shiftPay } from "@/lib/shift-pay";
 
 export const dynamic = "force-dynamic";
@@ -123,7 +123,7 @@ export async function GET() {
       Number(s.tip_out),
       period?.start ?? null,
       period?.end ?? null,
-      period ? nextFridayAfter(period.end) : null,
+      period ? payDateFor(period.end) : null,
       text(extra.shift_type),
       num(extra.guest_count),
       num(extra.total_sales),

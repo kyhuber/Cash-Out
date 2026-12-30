@@ -3,6 +3,7 @@ import {
   addDaysTo,
   isDateOnly,
   nextFridayAfter,
+  payDateFor,
   minutesToHours,
   payPeriodEndFor,
   payPeriodFor,
@@ -303,6 +304,36 @@ describe("nextFridayAfter", () => {
       const [y, m, day] = paid.split("-").map(Number);
       expect(new Date(Date.UTC(y, m - 1, day)).getUTCDay(), paid).toBe(5);
       expect(paid > d, `${paid} must be after ${d}`).toBe(true);
+      d = addDaysTo(d, 1);
+    }
+  });
+});
+
+describe("payDateFor", () => {
+  it("is the Friday after the period in an ordinary week", () => {
+    expect(payDateFor("2026-09-13")).toBe("2026-09-18");
+    // The day after Thanksgiving is not a bank holiday.
+    expect(payDateFor("2026-11-22")).toBe("2026-11-27");
+  });
+
+  it("moves back to Thursday when that Friday is a bank holiday", () => {
+    // The first is off a real stub: Dec 21-27 2026, check date Dec 31.
+    expect(payDateFor("2026-12-27")).toBe("2026-12-31");
+    expect(payDateFor("2026-12-20")).toBe("2026-12-24");
+    expect(payDateFor("2026-06-14")).toBe("2026-06-18");
+  });
+
+  it("leaves the Friday alone when the holiday is the Saturday", () => {
+    expect(payDateFor("2026-06-28")).toBe("2026-07-03"); // Jul 4 is a Saturday
+    expect(payDateFor("2027-12-26")).toBe("2027-12-31"); // so is Jan 1 2028
+  });
+
+  it("is always after the period it pays for", () => {
+    // Dec 31 2026 is itself the Thursday, so it keeps the Friday.
+    expect(payDateFor("2026-12-31")).toBe("2027-01-01");
+    let d = "2026-01-01";
+    for (let i = 0; i < 2000; i++) {
+      expect(payDateFor(d) > d, d).toBe(true);
       d = addDaysTo(d, 1);
     }
   });
