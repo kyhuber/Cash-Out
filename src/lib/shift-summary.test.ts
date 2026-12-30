@@ -388,8 +388,22 @@ describe("nextPaycheck take-home", () => {
   });
 
   it("says nothing about net for a year it has no tables for", () => {
-    const p = nextPaycheck([], biweekly, "2027-03-01");
+    const p = nextPaycheck([], biweekly, "2028-03-01");
     expect(p.takeHome).toBeNull();
+  });
+
+  it("picks the tables by pay date, so December work paid in January is 2027", () => {
+    // Weekly, Mon-Sun: Dec 28-Jan 3 pays Jan 8.
+    const weekly: SummaryWorkplace = { ...biweekly, pay_period_type: "weekly" };
+    const p = nextPaycheck(
+      [shift({ shift_date: "2026-12-29", minutes_worked: 600, tips_card: 300 })],
+      weekly,
+      "2027-01-02",
+    );
+    expect(p.payDate).toBe("2027-01-08");
+    expect(p.summary.gross).toBe(500);
+    // 500 x 52 = 26,000, less 16,600 = 9,400 at 10%, / 52. (2026 gives 19.04.)
+    expect(p.takeHome!.deductions.find((d) => d.key === "federal")?.amount).toBe(18.08);
   });
 
   /**

@@ -95,9 +95,25 @@ describe("federalWithholding", () => {
   });
 
   it("refuses a year it has no table for, rather than reusing another", () => {
-    expect(federalWithholding(1000, 26, "single", false, 2027)).toBeNull();
-    expect(hasTaxTables(2027)).toBe(false);
+    expect(federalWithholding(1000, 26, "single", false, 2028)).toBeNull();
+    expect(hasTaxTables(2028)).toBe(false);
+    expect(hasTaxTables(2027)).toBe(true);
     expect(hasTaxTables(2026)).toBe(true);
+  });
+
+  /**
+   * No 2027 stub exists yet, so these are worked by hand from the published
+   * figures, on the same gross pay as the 2026 stubs. Replace or join them
+   * with real stub lines once the first 2027 checks arrive.
+   */
+  it("withholds 2027 checks against the 2027 tables", () => {
+    // Two jobs, biweekly: 1181.58 x 26 = 30,721.08, less 8,300 = 22,421.08.
+    // 10% of 6,400 + 12% of 16,021.08 = 2,562.53; / 26 = 98.56.
+    expect(federalWithholding(1181.58, 26, "single", true, 2027)).toBe(98.56);
+    // One job, weekly: 568.95 x 52 = 29,585.40, less 16,600 = 12,985.40.
+    // 10% of 12,800 + 12% of 185.40 = 1,302.25; / 52 = 25.04.
+    expect(federalWithholding(568.95, 52, "single", false, 2027)).toBe(25.04);
+    expect(federalWithholding(240.51, 52, "single", false, 2027)).toBe(0);
   });
 });
 
@@ -126,6 +142,22 @@ describe("estimateTakeHome", () => {
     });
   }
 
+  it("uses the 2027 flat rates on a 2027 check", () => {
+    const t = estimateTakeHome({
+      gross: 1000,
+      year: 2027,
+      periodsPerYear: 26,
+      filingStatus: "single",
+      twoJobs: false,
+      unionDues: 0,
+    })!;
+    const by = Object.fromEntries(t.deductions.map((d) => [d.key, d.amount]));
+    expect(by.social_security).toBe(62);
+    expect(by.medicare).toBe(14.5);
+    expect(by.wa_paid_leave).toBe(8.48); // 1.2% x 70.70%, up from 8.07
+    expect(by.wa_cares).toBe(5.8);
+  });
+
   it("lists union dues only when some come off this check", () => {
     const base = {
       gross: 500,
@@ -145,7 +177,7 @@ describe("estimateTakeHome", () => {
     expect(
       estimateTakeHome({
         gross: 500,
-        year: 2027,
+        year: 2028,
         periodsPerYear: 26,
         filingStatus: "single",
         twoJobs: false,
