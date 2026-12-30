@@ -388,8 +388,22 @@ describe("nextPaycheck take-home", () => {
   });
 
   it("says nothing about net for a year it has no tables for", () => {
-    const p = nextPaycheck([], biweekly, "2027-03-01");
+    const p = nextPaycheck([], biweekly, "2028-03-01");
     expect(p.takeHome).toBeNull();
+  });
+
+  it("picks the tables by pay date, so December work paid in January is 2027", () => {
+    // Weekly, Mon-Sun: Dec 28-Jan 3 pays Jan 8.
+    const weekly: SummaryWorkplace = { ...biweekly, pay_period_type: "weekly" };
+    const p = nextPaycheck(
+      [shift({ shift_date: "2026-12-29", minutes_worked: 600, tips_card: 300 })],
+      weekly,
+      "2027-01-02",
+    );
+    expect(p.payDate).toBe("2027-01-08");
+    expect(p.summary.gross).toBe(500);
+    // 500 x 52 = 26,000, less 16,600 = 9,400 at 10%, / 52. (2026 gives 19.04.)
+    expect(p.takeHome!.deductions.find((d) => d.key === "federal")?.amount).toBe(18.08);
   });
 
   /**
@@ -411,6 +425,39 @@ describe("nextPaycheck take-home", () => {
     const second = nextPaycheck([shift({ shift_date: "2026-09-10" })], lumen, "2026-09-20");
     expect(second.payDate).toBe("2026-09-25");
     expect(second.takeHome!.deductions.some((d) => d.key === "union_dues")).toBe(false);
+  });
+
+  it("treats a New Year's Day payday as a December 31 check", () => {
+    // Dec 12-25 would pay Fri Jan 1. Paid Dec 31, it is a 2026 check, and the
+    // third of December, so January's dues wait for Jan 15.
+    const lumen: SummaryWorkplace = {
+      id: "w1",
+      pay_period_type: "biweekly",
+      pay_period_anchor_date: "2026-08-22",
+      w4_two_jobs: true,
+      union_dues_monthly: 33,
+    };
+    const has = (p: ReturnType<typeof nextPaycheck>, key: string) =>
+      p.takeHome!.deductions.find((d) => d.key === key)?.amount;
+    const worked = { minutes_worked: 600, tips_card: 300 }; // $500 on the check
+
+    const yearEnd = nextPaycheck(
+      [shift({ ...worked, shift_date: "2026-12-20" })],
+      lumen,
+      "2026-12-30",
+    );
+    expect(yearEnd.payDate).toBe("2026-12-31");
+    expect(has(yearEnd, "wa_paid_leave")).toBe(4.03); // 2026 rate
+    expect(has(yearEnd, "union_dues")).toBeUndefined();
+
+    const january = nextPaycheck(
+      [shift({ ...worked, shift_date: "2026-12-29" })],
+      lumen,
+      "2027-01-01",
+    );
+    expect(january.payDate).toBe("2027-01-15");
+    expect(has(january, "wa_paid_leave")).toBe(4.24); // 2027 rate
+    expect(has(january, "union_dues")).toBe(33);
   });
 });
 

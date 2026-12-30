@@ -66,8 +66,11 @@ Read `Cash_Out_PRD.md` first — it's the full spec. This file is for the invari
   started (`upcomingPaychecks`) — a check for a period not yet begun could
   only ever read $0. Checks already paid live on `/paychecks`, six months
   back, never on the home page.
-- Pay dates are derived as the first Friday STRICTLY after a period ends, not
-  as a fixed day-count lag — a twice-monthly period ends on a different weekday
+- Pay dates come from `payDateFor`: the first Friday STRICTLY after a period
+  ends, or the Thursday before it when that Friday is a bank holiday (a Dec 27
+  2026 period end is a Dec 31 check, per a real stub). The shift matters: the
+  pay date picks the tax year and the check that union dues come off. Never
+  a fixed day-count lag — a twice-monthly period ends on a different weekday
   each time. `pay_date` from the user's stub is kept as a cross-check: if it
   disagrees with the rule, say so rather than silently overriding either.
 - A paycheck figure for an open period is labelled "so far". It can still grow,

@@ -198,8 +198,9 @@ export function UpcomingPaychecks({
                 <p className="mt-2 text-xs text-amber-700 dark:text-amber-500">
                   Your stub says a period ending{" "}
                   {payDateLabel(workplace.pay_period_end_date!)} was paid{" "}
-                  {payDateLabel(mismatch.recorded)}, not the Friday after it
-                  ended. Check this workplace&apos;s dates.
+                  {payDateLabel(mismatch.recorded)}, not{" "}
+                  {payDateLabel(mismatch.expected)} as expected. Check
+                  this workplace&apos;s dates.
                 </p>
               ) : null}
             </li>

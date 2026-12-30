@@ -209,3 +209,31 @@ export function nextFridayAfter(date: DateOnly): DateOnly {
   const delta = (FRIDAY - day + 7) % 7 || 7;
   return addDaysTo(date, delta);
 }
+
+/**
+ * Federal bank holidays with a fixed date, as MM-DD. The only ones that can
+ * fall on a Friday: the rest are Mondays, plus Thanksgiving. When one of these
+ * falls on a Saturday the banks stay open the Friday before, so it moves
+ * nothing.
+ */
+const FIXED_BANK_HOLIDAYS = ["01-01", "06-19", "07-04", "11-11", "12-25"];
+
+/**
+ * The date a pay period ending on `periodEnd` is paid: the Friday after it, or
+ * the Thursday before that when the Friday is a bank holiday and no deposit
+ * can land.
+ *
+ * Off a real stub: Dec 21-27 2026 carries a check date of Thu Dec 31, not Fri
+ * Jan 1. The day matters beyond the label — it decides which YEAR's tax tables
+ * apply and which check of the month union dues come off.
+ *
+ * A period ending on that very Thursday keeps the Friday: a check can't be
+ * dated the day its own period is still being worked, and no stub says what
+ * happens instead.
+ */
+export function payDateFor(periodEnd: DateOnly): DateOnly {
+  const friday = nextFridayAfter(periodEnd);
+  if (!FIXED_BANK_HOLIDAYS.includes(friday.slice(5))) return friday;
+  const thursday = addDaysTo(friday, -1);
+  return thursday > periodEnd ? thursday : friday;
+}

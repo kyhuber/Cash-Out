@@ -9,9 +9,9 @@ import { round2 } from "@/lib/shift-pay";
  * rounding and not something a single check can see.
  *
  * Everything is keyed by YEAR. Federal brackets, the standard deduction and
- * Washington's paid-leave rate all change each January, and a 2027 check
- * withheld against 2026 numbers would be a figure that looks authoritative and
- * isn't. So a year with no table here yields null, and the card says so,
+ * Washington's paid-leave rate all change each January, and a check withheld
+ * against the previous year's numbers would be a figure that looks
+ * authoritative and isn't. So a year with no table here yields null, and the card says so,
  * rather than quietly using last year's.
  */
 
@@ -43,15 +43,20 @@ type YearTables = {
 };
 
 /**
- * 2026.
+ * One entry per year, by pay date.
  *
- * Federal figures are from Rev. Proc. 2025-32. The single 10% and 12% edges
- * and the single standard deduction are additionally verified against the
- * stubs, both with and without the two-jobs box; the other statuses are
+ * 2026: Federal figures are from Rev. Proc. 2025-32. The single 10% and 12%
+ * edges and the single standard deduction are additionally verified against
+ * the stubs, both with and without the two-jobs box; the other statuses are
  * transcribed and not independently checked.
  *
  * WA paid leave: 1.13% total premium, of which employees pay 71.38%. That
  * product is what all four stubs show.
+ *
+ * 2027: Federal figures are from Rev. Proc. 2026-35. No 2027 stub has been
+ * checked against them yet. WA paid leave: 1.2% total premium (the statutory
+ * cap), of which employees pay 70.70%, per the Employment Security Department.
+ * Social Security, Medicare and WA Cares rates did not change.
  */
 const TABLES: Record<number, YearTables> = {
   2026: {
@@ -92,6 +97,46 @@ const TABLES: Record<number, YearTables> = {
     socialSecurityRate: 0.062,
     medicareRate: 0.0145,
     waPaidLeaveEmployeeRate: 0.0113 * 0.7138,
+    waCaresRate: 0.0058,
+  },
+  2027: {
+    standardDeduction: {
+      single: 16_600,
+      married_jointly: 33_200,
+      head_of_household: 24_925,
+    },
+    brackets: {
+      single: [
+        { upTo: 12_800, rate: 0.1 },
+        { upTo: 52_025, rate: 0.12 },
+        { upTo: 109_125, rate: 0.22 },
+        { upTo: 208_325, rate: 0.24 },
+        { upTo: 264_550, rate: 0.32 },
+        { upTo: 661_375, rate: 0.35 },
+        { upTo: Infinity, rate: 0.37 },
+      ],
+      married_jointly: [
+        { upTo: 25_600, rate: 0.1 },
+        { upTo: 104_050, rate: 0.12 },
+        { upTo: 218_250, rate: 0.22 },
+        { upTo: 416_650, rate: 0.24 },
+        { upTo: 529_100, rate: 0.32 },
+        { upTo: 793_650, rate: 0.35 },
+        { upTo: Infinity, rate: 0.37 },
+      ],
+      head_of_household: [
+        { upTo: 18_250, rate: 0.1 },
+        { upTo: 69_650, rate: 0.12 },
+        { upTo: 109_100, rate: 0.22 },
+        { upTo: 208_300, rate: 0.24 },
+        { upTo: 264_550, rate: 0.32 },
+        { upTo: 661_350, rate: 0.35 },
+        { upTo: Infinity, rate: 0.37 },
+      ],
+    },
+    socialSecurityRate: 0.062,
+    medicareRate: 0.0145,
+    waPaidLeaveEmployeeRate: 0.012 * 0.707,
     waCaresRate: 0.0058,
   },
 };

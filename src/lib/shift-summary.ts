@@ -1,6 +1,6 @@
 import {
   addDaysTo,
-  nextFridayAfter,
+  payDateFor,
   payPeriodFor,
   type DateOnly,
   type PayPeriod,
@@ -72,7 +72,7 @@ export type SummaryWorkplace = {
   id: string;
   pay_period_type: PayPeriodType;
   pay_period_anchor_date: DateOnly | null;
-  /** The one pay date read off a stub, used to check the Friday rule holds. */
+  /** The one pay date read off a stub, used to check the pay-date rule holds. */
   pay_date?: DateOnly | null;
   pay_period_end_date?: DateOnly | null;
   /** W-4 settings on file with this employer. Default to a plain single W-4. */
@@ -147,7 +147,7 @@ const PERIODS_PER_YEAR: Record<PayPeriodType, number> = {
 
 export type Paycheck = {
   workplaceId: string;
-  /** The Friday this period gets paid on. */
+  /** The day this period gets paid: a Friday, or the Thursday before a holiday. */
   payDate: DateOnly;
   period: PayPeriod;
   /**
@@ -179,12 +179,12 @@ export function isFirstPayDateOfMonth(
     workplace.pay_period_type,
     workplace.pay_period_anchor_date,
   );
-  const previousPayDate = nextFridayAfter(previous.end);
+  const previousPayDate = payDateFor(previous.end);
   return previousPayDate.slice(0, 7) !== payDate.slice(0, 7);
 }
 
 /**
- * Whether a pay date read off the user's stub disagrees with the Friday rule.
+ * Whether a pay date read off the user's stub disagrees with `payDateFor`.
  *
  * Either the rule doesn't hold for this job or a date was mistyped, and both
  * are worth saying rather than quietly deriving from a rule that doesn't apply
@@ -194,7 +194,7 @@ export function stubPayDateMismatch(
   workplace: SummaryWorkplace,
 ): { recorded: DateOnly; expected: DateOnly } | undefined {
   if (!workplace.pay_date || !workplace.pay_period_end_date) return undefined;
-  const expected = nextFridayAfter(workplace.pay_period_end_date);
+  const expected = payDateFor(workplace.pay_period_end_date);
   return workplace.pay_date === expected
     ? undefined
     : { recorded: workplace.pay_date, expected };
@@ -207,7 +207,7 @@ function paycheckFor(
   period: PayPeriod,
   today: DateOnly,
 ): Paycheck {
-  const payDate = nextFridayAfter(period.end);
+  const payDate = payDateFor(period.end);
   const summary = summarisePeriod(shifts, workplace.id, period);
 
   const dues = workplace.union_dues_monthly ?? 0;
@@ -274,7 +274,7 @@ export function upcomingPaychecks(
   return candidates
     .filter(
       (period) =>
-        period.start <= today && nextFridayAfter(period.end) >= today,
+        period.start <= today && payDateFor(period.end) >= today,
     )
     .sort((a, b) => a.end.localeCompare(b.end))
     .map((period) => paycheckFor(shifts, workplace, period, today));
@@ -330,7 +330,7 @@ export function pastPaychecks(
     workplace.pay_period_anchor_date,
   );
   while (period.end >= firstShift) {
-    const payDate = nextFridayAfter(period.end);
+    const payDate = payDateFor(period.end);
     if (payDate < since) break;
     if (payDate < today) {
       checks.push(paycheckFor(shifts, workplace, period, today));

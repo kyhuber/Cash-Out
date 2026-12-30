@@ -6,22 +6,28 @@ keys, pay stubs) and decisions only you can make.
 Claude maintains this file. It gets rewritten whenever an action is completed or
 a decision is made, so the top section is always what's actually blocking.
 
-**Last updated:** October 18, 2026 — **paychecks now lead with take-home.**
-Every paycheck card, on the home page and on Past paychecks, shows estimated
-take-home as the big number, with gross in small type under it. No migration,
-no settings. Your Oct 17 Delaware North stub was checked against the app: the
-gap was the hours and an $8 service charge logged slightly differently from
-the stub, not the tax math, so the estimate stays as it is.
+**Last updated:** December 30, 2026 — **2027 tax tables are in, and holiday
+paydays move to Thursday.** Checks paid in 2027 get a take-home estimate again.
+This week's checks are dated December 31, matching your stub, so they count as
+2026. No migration, no settings.
 
 ---
 
 # Do these next
 
-## 1. Merge the take-home headline pull request
+## 1. Merge the 2027 pull request
 
-Nothing else to do — no migration, no settings.
+Until it's merged, 2027 checks show gross only, and this week's checks are
+dated January 1 instead of December 31.
 
-## 2. Fill in each workplace's W-4 settings, if not already done (about 2 minutes)
+## 2. Send your first 2027 stub from each job
+
+The 2027 rates are the published ones, but no real 2027 stub has been checked
+against them yet. If either job gave you a raise, a new dues amount or a new
+W-4 for January, change it under Workplaces → Edit **before** logging the first
+shift it applies to.
+
+## 3. Fill in each workplace's W-4 settings, if not already done (about 2 minutes)
 
 Home page → Workplaces → **Edit** on each. Three new things on the form, all
 read off your stubs:
@@ -40,16 +46,16 @@ came off your Sep 11 Lumen check and not your Sep 25 one, so it's once a
 month, first check of the month.
 
 Until you save these, take-home is estimated as if both jobs were a plain
-single W-4 with no dues — so Lumen will read a little high until step 2 is
-done.
+single W-4 with no dues — so Lumen will read a little high until this step
+is done.
 
-## 3. Check one existing shift over 8 hours
+## 4. Check one existing shift over 8 hours
 
 Any shift you'd already logged at a job with overtime switched *on* now gets
 overtime after 8 hours automatically (the migration fills the threshold in).
 A shift saved while that job's overtime was *off* stays without it — editing a
 shift deliberately never rewrites the pay terms it was saved with, so a raise
-can't reach backwards. If a long shift is showing no overtime after step 2,
+can't reach backwards. If a long shift is showing no overtime after step 3,
 tell me and I'll write a one-off migration for those rows rather than have
 you delete and re-log them.
 
@@ -123,11 +129,12 @@ domain at it via DNS.** Only if you decide to do it:
 reproduced: federal withholding to the cent on all four (IRS percentage
 method, 2026 tables, using the W-4 settings above), Social Security 6.2%,
 Medicare 1.45%, WA paid leave 0.8066%, WA Cares 0.58%, each within a cent.
-The tax tables are keyed by year — when 2027 checks start, the card will say
-"no tax tables for 2027 yet" until I add them, rather than quietly using 2026's.
+The tax tables are keyed by year, going by pay date. 2026 and 2027 are in; a
+2028 check will say "no 2028 tax rates yet" until I add them.
 
 **Where a stub can still differ**, by a few dollars at most: Lumen's
-meal/break premium and holiday rate, Climate Pledge's guaranteed-hours top-up,
+meal/break premium and holiday rate, Climate Pledge's guaranteed-hours top-up
+and untaxed "miscellaneous earning" ($34.62 on the Dec 31 stub),
 the two sub-dollar Washington fund lines, and the last cent of each flat-rate
 tax (employers round those on year-to-date pay). None of those are things the
 app can know from a shift.
@@ -139,13 +146,10 @@ card against the next two stubs, and telling me anything that's off.
 
 # 📋 Later — not blocking
 
-**2027 tax tables** — needed by mid-December, not January. Withholding goes by
-pay date, so the first check paid in 2027 appears on the home page as soon as
-its period starts in December. Until the tables are in, that card's headline
-falls back to gross and says "no 2027 tax rates yet". Federal brackets, the
-standard deduction and the WA paid-leave rate all change; I'll transcribe them
-once published and check against your first 2027 stub. Send that stub when it
-arrives.
+**2028 tax tables** — needed by mid-December 2027, not January. Withholding goes
+by pay date, so the first check paid in 2028 appears on the home page as soon as
+its period starts in December. The IRS publishes in the fall and Washington sets
+its paid-leave rate around the same time.
 
 **Friends** — self-serve signup, or do you provision accounts?
 *My lean: self-serve.*
@@ -203,7 +207,7 @@ Kept so we don't relitigate them. Say the word if you want any reopened.
 | Per-workplace views | Handled by filtering the shift list, not a separate workplace detail page | Sep 7 |
 | Scope | Log shift data, keep it available to look at, calculate what a paycheck should look like. No analytics, trends, projections or comparisons — and nothing built speculatively for later | Sep 7 |
 | Headline of the app | The next paycheck per job, above the logger. Not the period containing today — those differ for several days each cycle | Sep 7 |
-| Pay date rule | The first Friday strictly after a period ends. No holiday or weekend shifting for now | Sep 7 |
+| Pay date rule | The first Friday strictly after a period ends, or the Thursday before when that Friday is a bank holiday. Both jobs. Replaces Sep 7's no-holiday-shifting rule, after a stub dated Dec 31 | Sep 7, Dec 30 |
 | Check after next | One swipe left on that job's card, shown only once its period has started — otherwise it could only read $0. Dots and a peeking edge show it's there | Oct 10 |
 | Past paychecks | Their own page, linked quietly from the home card. Six months back, newest first, per job. Periods with nothing logged are kept as muted $0 rows, since a gap may be a missed shift | Oct 10 |
 | Open vs closed periods | An open period's figure is labelled "so far" and never extrapolated to what the finished period might total | Sep 7 |
@@ -246,6 +250,11 @@ Kept so we don't relitigate them. Say the word if you want any reopened.
   Friday it lands, and a line-by-line breakdown, for each job, with the period
   marked closed or still open.
 - **Tax math** built from four real stubs and tested against their figures.
+- **2027 tax tables** (Dec 30): federal brackets and standard deduction from
+  Rev. Proc. 2026-35, WA paid leave at 0.8484% of pay (was 0.8066%). Social
+  Security, Medicare and WA Cares are unchanged.
+- **Holiday paydays** (Dec 30): a payday on a bank-holiday Friday moves to
+  Thursday, along with the tax year and union dues that depend on it.
 - **CSV export** of every shift.
 - **Migrations:** all idempotent, applied by CI, and the test suite applies every
   one twice to prove a re-run is a no-op.
